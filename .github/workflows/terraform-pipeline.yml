@@ -1,0 +1,283 @@
+name: Terraform Security, Cost, and Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target Terraform environment
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+      action:
+        description: Terraform action
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - apply
+  pull_request:
+    paths:
+      - "enviornments/**"
+      - "modules/**"
+      - ".github/workflows/terraform-pipeline.yml"
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+
+concurrency:
+  group: terraform-${{ github.event.inputs.environment || 'qa' }}
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.11.4"
+  TF_ENV: ${{ github.event.inputs.environment || 'qa' }}
+  TF_DIR: enviornments/${{ github.event.inputs.environment || 'qa' }}
+
+jobs:
+  terraform-validate:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - name: Terraform format check
+        run: terraform fmt -check -recursive
+      - name: Terraform initialize and validate
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+      - name: Initialize TFLint
+        working-directory: ${{ env.TF_DIR }}
+        run: tflint --init
+      - name: Run TFLint
+        working-directory: ${{ env.TF_DIR }}
+        run: tflint --recursive --minimum-failure-severity=error
+
+  tfsec:
+    name: tfsec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tfsec
+        run: |
+          curl -sSLf -o tfsec https://github.com/aquasecurity/tfsec/releases/latest/download/tfsec-linux-amd64
+          chmod +x tfsec
+          sudo mv tfsec /usr/local/bin/tfsec
+      - name: Run tfsec
+        run: tfsec ${{ env.TF_DIR }} --minimum-severity HIGH --format sarif --out tfsec.sarif
+      - name: Upload tfsec SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: tfsec.sarif
+
+  checkov:
+    name: Checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Checkov
+        run: pip install checkov
+      - name: Run Checkov
+        run: checkov --directory "${{ env.TF_DIR }}" --framework terraform --quiet --download-external-modules true
+
+  trivy:
+    name: Trivy IaC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy config scan
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: config
+          scan-ref: ${{ env.TF_DIR }}
+          format: sarif
+          output: trivy.sarif
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - name: Upload Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy.sarif
+
+  terrascan:
+    name: Terrascan
+    runs-on: ubuntu-latest
+    container:
+      image: tenable/terrascan:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Terrascan
+        run: terrascan scan -i terraform -t azure -d "/github/workspace/${{ env.TF_DIR }}" -o human
+
+  kics:
+    name: KICS
+    runs-on: ubuntu-latest
+    container:
+      image: checkmarx/kics:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run KICS
+        run: kics scan -p "/github/workspace/${{ env.TF_DIR }}" -q /app/bin/assets/queries -o /github/workspace/kics-results --report-formats json,sarif --fail-on high
+
+  plan:
+    name: Terraform plan
+    needs:
+      - terraform-validate
+      - tflint
+      - tfsec
+      - checkov
+      - trivy
+      - terrascan
+      - kics
+    runs-on: ubuntu-latest
+    outputs:
+      plan-created: ${{ steps.status.outputs.created }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Terraform initialize
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform init -input=false -reconfigure
+      - name: Terraform plan
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform plan -input=false -out=tfplan
+          terraform show -json tfplan > tfplan.json
+      - name: Record plan status
+        id: status
+        working-directory: ${{ env.TF_DIR }}
+        run: echo "created=true" >> "$GITHUB_OUTPUT"
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ env.TF_ENV }}
+          path: |
+            ${{ env.TF_DIR }}/tfplan
+            ${{ env.TF_DIR }}/tfplan.json
+          if-no-files-found: error
+          retention-days: 14
+
+  cost-estimate:
+    name: Infracost estimate
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan-${{ env.TF_ENV }}
+      - name: Install Infracost
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          if [ -z "$INFRACOST_API_KEY" ]; then
+            echo "::error::INFRACOST_API_KEY secret is required"
+            exit 1
+          fi
+          curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+      - name: Generate cost estimate
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          mkdir -p cost
+          infracost breakdown \
+            --path "${{ env.TF_DIR }}/tfplan.json" \
+            --format json \
+            --out-file cost/infracost.json
+          infracost output \
+            --path cost/infracost.json \
+            --format table
+      - name: Upload cost estimate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: infracost-${{ env.TF_ENV }}
+          path: cost/infracost.json
+          if-no-files-found: warn
+
+  security-review:
+    name: Manual security approval
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply'
+    needs:
+      - plan
+      - cost-estimate
+    runs-on: ubuntu-latest
+    environment:
+      name: security-review
+    steps:
+      - name: Security review stage
+        run: echo "Security scan and Terraform plan approved."
+
+  cost-review:
+    name: Manual cost approval
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply'
+    needs: security-review
+    runs-on: ubuntu-latest
+    environment:
+      name: cost-review
+    steps:
+      - name: Cost review stage
+        run: echo "Infrastructure cost estimate approved."
+
+  apply:
+    name: Terraform apply
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply'
+    needs: cost-review
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Download plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan-${{ env.TF_ENV }}
+      - name: Terraform initialize
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform init -input=false -reconfigure
+      - name: Terraform apply
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -input=false -auto-approve tfplan

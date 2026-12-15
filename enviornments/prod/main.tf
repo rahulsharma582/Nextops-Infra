@@ -16,7 +16,8 @@ module "subnet" {
 }
 
 module "linux_virtual_machine" {
-  source     = "../../modules/azurerm_linux_virtual_machine"
-  depends_on = [module.subnet]
-  linux_vms  = var.linux_vms
+  source               = "../../modules/azurerm_linux_virtual_machine"
+  depends_on           = [module.subnet]
+  linux_vms            = var.linux_vms
+  admin_ssh_public_key = var.admin_ssh_public_key
 }

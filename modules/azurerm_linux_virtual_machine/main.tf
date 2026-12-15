@@ -28,9 +28,14 @@ resource "azurerm_linux_virtual_machine" "vm" {
   location                        = each.value.location
   size                            = each.value.size
   admin_username                  = each.value.admin_username
-  admin_password                  = each.value.admin_password
-  disable_password_authentication = false
+  disable_password_authentication = true
+  allow_extension_operations      = false
   network_interface_ids           = [azurerm_network_interface.vm[each.key].id]
+
+  admin_ssh_key {
+    username   = each.value.admin_username
+    public_key = var.admin_ssh_public_key
+  }
 
   os_disk {
     name                 = "${each.value.name}-osdisk"

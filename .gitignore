@@ -1,0 +1,127 @@
+
+############################################
+# TERRAFORM - PROVIDER & MODULE DIRECTORIES
+############################################
+
+**/.terraform/*
+**/.terraform/**
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Terraform plan files
+*.tfplan
+*.plan
+
+# Terraform variable files (may contain secrets)
+*.tfvars
+*.tfvars.json
+
+# Keep example variable files
+!*.tfvars.example
+!*.tfvars.json.example
+
+# Terraform override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration
+.terraformrc
+terraform.rc
+
+############################################
+# KEEP TERRAFORM LOCK FILES
+############################################
+
+# Do NOT ignore .terraform.lock.hcl
+# Commit lock files for provider version consistency
+
+############################################
+# ENVIRONMENT SECRETS
+############################################
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.secret
+secrets/
+secrets.*
+
+############################################
+# AZURE CREDENTIALS
+############################################
+
+azure_credentials.json
+service_principal.json
+credentials.json
+
+############################################
+# LOG FILES
+############################################
+
+*.log
+logs/
+
+############################################
+# OPERATING SYSTEM FILES
+############################################
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+############################################
+# IDE & EDITOR FILES
+############################################
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+############################################
+# TEMPORARY & BACKUP FILES
+############################################
+
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+
+############################################
+# PYTHON (IF USED IN AUTOMATION)
+############################################
+
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+############################################
+# DOCKER
+############################################
+
+# Local Docker environment files
+.docker/

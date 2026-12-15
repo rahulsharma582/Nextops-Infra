@@ -100,14 +100,13 @@ jobs:
         run: pip install checkov
       - name: Run Checkov
         run: checkov --directory "${{ env.TF_DIR }}" --framework terraform --quiet --download-external-modules true
-
   trivy:
     name: Trivy IaC
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy config scan
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: config
           scan-ref: ${{ env.TF_DIR }}
@@ -121,6 +120,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy.sarif
+
 
   terrascan:
     name: Terrascan

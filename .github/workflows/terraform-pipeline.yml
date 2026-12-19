@@ -146,7 +146,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Run Terrascan
-        uses: tenable/terrascan-action@3a6e87da8e244513bd77b631e624552643f794c # v1.4.1
+        uses: tenable/terrascan-action@3a6e87da8e244513bd77b631e624552643f794c6 # v1.4.1
         with:
           iac_type: terraform
           iac_version: v14

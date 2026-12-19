@@ -156,13 +156,19 @@ jobs:
   kics:
     name: KICS
     runs-on: ubuntu-latest
-    container:
-      image: checkmarx/kics:latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Run KICS
-        run: kics scan -p "/github/workspace/${{ env.TF_DIR }}" -q /app/bin/assets/queries -o /github/workspace/kics-results --report-formats json,sarif --fail-on high
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            checkmarx/kics:latest scan \
+            -p "/workspace/${{ env.TF_DIR }}" \
+            -q /app/bin/assets/queries \
+            -o /workspace/kics-results \
+            --report-formats json,sarif \
+            --fail-on high
 
   plan:
     name: Terraform plan

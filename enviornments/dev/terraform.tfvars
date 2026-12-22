@@ -31,7 +31,7 @@ linux_vms = {
     location             = "East US"
     subnet_name          = "snet-nextops-dev"
     virtual_network_name = "vnet-nextops-dev"
-    size                 = "Standard_B1s"
+    size                 = "Standard_D2sV3"
     admin_username       = "azureadmin"
   }
 }

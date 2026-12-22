@@ -14,10 +14,21 @@ resource "azurerm_network_interface" "vm" {
   location            = each.value.location
 
   ip_configuration {
-    name                          = "internal"
-    subnet_id                     = data.azurerm_subnet.subnet[each.key].id
-    private_ip_address_allocation = "Dynamic"
-  }
+  name                          = "internal"
+  subnet_id                     = data.azurerm_subnet.subnet[each.key].id
+  private_ip_address_allocation = "Dynamic"
+  public_ip_address_id          = azurerm_public_ip.vm[each.key].id
+}
+}
+
+resource "azurerm_public_ip" "vm" {
+  for_each = var.linux_vms
+
+  name                = "${each.value.name}-public-ip"
+  resource_group_name = each.value.resource_group_name
+  location            = each.value.location
+  allocation_method   = "Static"
+  sku                 = "Standard"
 }
 
 resource "azurerm_linux_virtual_machine" "vm" {

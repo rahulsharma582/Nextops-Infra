@@ -36,3 +36,12 @@ linux_vms = {
     public_ip_name       = "public_ip"
   }
 }
+
+acr = {
+  dev_acr = {
+    acr_name            = "nextopsfrontenddev"
+    resource_group_name = "rg-nextops-dev"
+    location            = "East US"
+    sku                 = "Standard"
+  }
+}

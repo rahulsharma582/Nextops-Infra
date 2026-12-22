@@ -19,3 +19,5 @@ variable "admin_ssh_public_key" {
   sensitive = true
 }
 
+variable "acr" {}
+

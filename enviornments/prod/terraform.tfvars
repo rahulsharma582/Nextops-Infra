@@ -35,3 +35,12 @@ linux_vms = {
     admin_username       = "azureadmin"
   }
 }
+
+acr = {
+  prod_acr = {
+    acr_name            = "nextopsfrontendprod"
+    resource_group_name = "rg-nextops-prod"
+    location            = "East US"
+    sku                 = "Standard"
+  }
+}

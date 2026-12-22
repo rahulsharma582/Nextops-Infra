@@ -35,3 +35,12 @@ linux_vms = {
     admin_username       = "azureadmin"
   }
 }
+
+acr = {
+  qa_acr = {
+    acr_name            = "nextopsfrontendqa"
+    resource_group_name = "rg-nextops-qa"
+    location            = "East US"
+    sku                 = "Standard"
+  }
+}

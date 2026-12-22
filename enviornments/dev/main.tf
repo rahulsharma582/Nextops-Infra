@@ -21,3 +21,9 @@ module "linux_virtual_machine" {
   linux_vms            = var.linux_vms
   admin_ssh_public_key = var.admin_ssh_public_key
 }
+
+module "container_registry" {
+  source = "../../modules/azurerm_container_registry"
+
+  acr = var.acr
+}

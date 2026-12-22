@@ -14,11 +14,11 @@ resource "azurerm_network_interface" "vm" {
   location            = each.value.location
 
   ip_configuration {
-  name                          = "internal"
-  subnet_id                     = data.azurerm_subnet.subnet[each.key].id
-  private_ip_address_allocation = "Dynamic"
-  public_ip_address_id          = azurerm_public_ip.vm[each.key].id
-}
+    name                          = "internal"
+    subnet_id                     = data.azurerm_subnet.subnet[each.key].id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.vm[each.key].id
+  }
 }
 
 resource "azurerm_public_ip" "vm" {

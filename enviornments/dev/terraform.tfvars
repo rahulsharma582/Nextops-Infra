@@ -39,5 +39,3 @@ linux_vms = {
     admin_username       = "azureadmin"
   }
 }
-git add enviornments/dev/terraform.tfvars
-git commit -m "Resolve terraform tfvars merge conflict"

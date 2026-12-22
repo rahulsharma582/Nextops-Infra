@@ -33,5 +33,6 @@ linux_vms = {
     virtual_network_name = "vnet-nextops-dev"
     size                 = "Standard_D2nlds_v6"
     admin_username       = "azureadmin"
+    public_ip_name       = "public_ip"
   }
 }

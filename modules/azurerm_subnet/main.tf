@@ -38,15 +38,15 @@ resource "azurerm_network_security_group" "subnet" {
     destination_address_prefix = "*"
   }
 
-  security_rule {
+security_rule {
   name                       = "AllowHTTP"
   priority                   = 200
   direction                  = "Inbound"
   access                     = "Allow"
   protocol                   = "Tcp"
-  source_port_range          = "49.43.168.94"
+  source_port_range          = "*"
   destination_port_range     = "80"
-  source_address_prefix      = "*"
+  source_address_prefix      = "49.43.168.94/32"
   destination_address_prefix = "*"
 }
 

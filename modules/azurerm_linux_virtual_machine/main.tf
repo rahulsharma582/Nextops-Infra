@@ -7,7 +7,7 @@ data "azurerm_subnet" "subnet" {
 }
 
 
-#checkov:skip=CKV_AZURE_119:Public IP required for Dev VM access during lab deployment
+# checkov:skip=CKV_AZURE_119:Public IP required for Dev VM access during lab deployment
 resource "azurerm_network_interface" "vm" {
   for_each = var.linux_vms
 

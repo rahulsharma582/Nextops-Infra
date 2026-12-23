@@ -5,7 +5,7 @@ terraform {
     resource_group_name  = "rahul-rg"
     storage_account_name = "stgnextops321"
     container_name       = "tfstate"
-    use_azuread_auth = true
+    use_azuread_auth     = true
     key                  = "prod.tfstate"
   }
 

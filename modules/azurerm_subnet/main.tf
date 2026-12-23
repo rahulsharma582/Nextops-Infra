@@ -38,16 +38,20 @@ resource "azurerm_network_security_group" "subnet" {
     destination_address_prefix = "*"
   }
 
-  security_rule {
-    name                       = "AllowHTTP"
-    priority                   = 200
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "80"
-    source_address_prefix      = "49.43.168.94/32"
-    destination_address_prefix = "*"
+  dynamic "security_rule" {
+    for_each = try(each.value.admin_ssh_source_address_prefix, null) == null ? [] : [each.value.admin_ssh_source_address_prefix]
+
+    content {
+      name                       = "AllowSSHFromTrustedIP"
+      priority                   = 200
+      direction                  = "Inbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_range     = "22"
+      source_address_prefix      = security_rule.value
+      destination_address_prefix = "*"
+    }
   }
 
   security_rule {
@@ -69,4 +73,3 @@ resource "azurerm_subnet_network_security_group_association" "subnet" {
   subnet_id                 = azurerm_subnet.subnet[each.key].id
   network_security_group_id = azurerm_network_security_group.subnet[each.key].id
 }
-

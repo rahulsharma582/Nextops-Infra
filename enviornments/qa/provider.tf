@@ -7,10 +7,11 @@ terraform {
     container_name       = "tfstate"
     key                  = "qa.tfstate"
   }
+
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "5.16.0"
+      version = "~> 4.0"
     }
   }
 }

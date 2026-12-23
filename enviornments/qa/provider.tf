@@ -5,12 +5,14 @@ terraform {
     resource_group_name  = "rahul-rg"
     storage_account_name = "stgnextops321"
     container_name       = "tfstate"
+    use_azuread_auth     = true
     key                  = "qa.tfstate"
   }
+
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "5.16.0"
+      version = "~> 4.0"
     }
   }
 }

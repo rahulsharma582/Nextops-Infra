@@ -1,0 +1,35 @@
+name: NextOps application CI
+
+on:
+  pull_request:
+    paths:
+      - "applications/**"
+      - "database/**"
+      - "deployments/**"
+      - ".github/workflows/nextops-app-ci.yml"
+      - ".gitmodules"
+  push:
+    branches: [main]
+    paths:
+      - "applications/**"
+      - "database/**"
+      - "deployments/**"
+      - ".github/workflows/nextops-app-ci.yml"
+      - ".gitmodules"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout including pinned application submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build frontend image
+        run: docker build -t nextops-frontend:ci ./applications/frontend/nextops-dashboard-main/nextops-dashboard-main
+      - name: Build backend image
+        run: docker build -t axion-backend:ci ./applications/backend

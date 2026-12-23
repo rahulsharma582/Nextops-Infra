@@ -1,0 +1,6 @@
+[submodule "applications/frontend"]
+	path = applications/frontend
+	url = https://github.com/rahulsharma582/NextOps-frontend-repository.git
+[submodule "applications/backend"]
+	path = applications/backend
+	url = https://github.com/rahulsharma582/axion-ingestion-service.git

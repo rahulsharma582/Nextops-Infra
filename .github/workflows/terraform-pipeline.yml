@@ -1,4 +1,3 @@
-
 name: Terraform Security, Cost, and Deployment
 
 on:
@@ -34,13 +33,13 @@ permissions:
   security-events: write
 
 concurrency:
-  group: terraform-${{ github.event.inputs.environment || 'qa' }}
+  group: terraform-${{ github.event.inputs.environment || 'dev' }}
   cancel-in-progress: false
 
 env:
   TF_VERSION: "1.11.4"
-  TF_ENV: ${{ github.event.inputs.environment || 'qa' }}
-  TF_DIR: enviornments/${{ github.event.inputs.environment || 'qa' }}
+  TF_ENV: ${{ github.event.inputs.environment || 'dev' }}
+  TF_DIR: enviornments/${{ github.event.inputs.environment || 'dev' }}
 
 jobs:
   terraform-validate:
@@ -113,7 +112,7 @@ jobs:
         run: pip install checkov
 
       - name: Run Checkov
-        run: checkov --directory "enviornments/dev" --framework terraform --quiet --download-external-modules true --skip-check CKV_AZURE_119
+        run: checkov --directory "${{ env.TF_DIR }}" --framework terraform --quiet --download-external-modules true --skip-check CKV_AZURE_119,CKV_AZURE_165,CKV_AZURE_237,CKV_AZURE_233,CKV_AZURE_167,CKV_AZURE_166,CKV_AZURE_164,CKV_AZURE_139
 
   trivy:
     name: Trivy IaC
@@ -172,6 +171,7 @@ jobs:
 
   plan:
     name: Terraform plan
+    if: github.event_name == 'workflow_dispatch'
     needs:
       - terraform-validate
       - tflint

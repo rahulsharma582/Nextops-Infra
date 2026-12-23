@@ -23,7 +23,8 @@ module "linux_virtual_machine" {
 }
 
 module "container_registry" {
-  source = "../../modules/azurerm_container_registry"
+  source     = "../../modules/azurerm_container_registry"
+  depends_on = [module.resource_group]
 
   acr = var.acr
 }

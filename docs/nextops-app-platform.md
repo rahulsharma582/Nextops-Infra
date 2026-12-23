@@ -32,13 +32,15 @@ docker compose -f deployments/docker-compose.yml up --build
 - Frontend: http://localhost:8080
 - FastAPI Swagger: http://localhost:8000/docs
 - API liveness: http://localhost:8000/health
-- PostgreSQL: localhost:5432 (local development only)
+- PostgreSQL: localhost:5432 (bound to host loopback only for local development)
 
-The database is initialized from `database/init.sql`. Supply a non-production local password using the `POSTGRES_PASSWORD` environment variable. Do not commit secrets.
+The database is initialized from `database/init.sql`. The Axion backend uses asyncpg and reads/writes the `telemetry` table; the init script defines the columns queried and inserted by the current backend. Supply a non-production local password using the `POSTGRES_PASSWORD` environment variable. Do not commit secrets.
 
 ## API compatibility work required
 
-The dashboard's current API configuration calls device/dashboard/alarms endpoints (for example `/devices`, `/dashboard/summary`, and `/alarms`). Axion currently exposes `/health` and telemetry endpoints under `/api/v1/telemetry`. A compatibility API layer or coordinated frontend API contract update is required before the dashboard's live data views can be considered integrated. Do not point production traffic at this stack until those contracts and CORS origins are validated.
+The pinned dashboard API client calls `/devices`, `/devices/{id}/latest`, `/devices/{id}/trends`, `/dashboard/summary`, `/dashboard/throughput`, `/dashboard/regions`, and `/alarms`. The pinned Axion backend currently exposes `/health`, `GET /api/v1/telemetry`, and `POST /api/v1/telemetry/ingest`. The live dashboard contract therefore does not match the ingestion service yet.
+
+A compatibility API layer or coordinated frontend API contract update is required before the dashboard's live data views can be considered integrated. Do not point production traffic at this stack until those contracts and CORS origins are validated.
 
 ## Deployment progression
 

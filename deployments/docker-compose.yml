@@ -25,7 +25,7 @@ services:
       DATABASE_URL: postgresql://nextops_app:${POSTGRES_PASSWORD}@database:5432/nextops
       CORS_ORIGINS: http://localhost:8080
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       database:
         condition: service_healthy
@@ -36,11 +36,9 @@ services:
       context: ../applications/frontend/nextops-dashboard-main/nextops-dashboard-main
       dockerfile: ../../../../deployments/frontend.Dockerfile
       args:
-        VITE_API_BASE_URL: http://localhost:8000
-    environment:
-      VITE_API_BASE_URL: http://localhost:8000
+        VITE_API_BASE_URL: /api/v1
     ports:
-      - "8080:80"
+      - "8080:8080"
     depends_on:
       - backend
     restart: unless-stopped

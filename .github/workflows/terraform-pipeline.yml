@@ -113,7 +113,7 @@ jobs:
         run: pip install checkov
 
       - name: Run Checkov
-        run: checkov --directory "enviornments/dev" --framework terraform --quiet --download-external-modules true --skip-check CKV_AZURE_119
+        run: checkov --directory "${{ env.TF_DIR }}" --framework terraform --quiet --download-external-modules true --skip-check CKV_AZURE_119
 
   trivy:
     name: Trivy IaC

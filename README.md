@@ -149,3 +149,8 @@ flowchart TD
 <b>BUILD • AUTOMATE • SECURE • OBSERVE</b><br/>
 <sub>Learning through implementation. Designing for reliability.</sub>
 </div>
+
+
+## JD-aligned portfolio use cases
+
+See [JD-to-project mapping](docs/ROLE_JD_USE_CASE_MAPPING.md) for the Azure DevOps, Cloud Platform/SRE, IGT infrastructure, Cloud Operations, DevSecOps, Identity/Secrets and Application Delivery scenarios represented across the portfolio.
